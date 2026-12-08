@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Wiknap.AspNetCore.SearchEngines/Wiknap.AspNetCore.SearchEngines.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Wiknap.AspNetCore.SearchEngines.Tests.Integration/Wiknap.AspNetCore.SearchEngines.Tests.Integration.csproj" />
+    <Project Path="tests/Wiknap.AspNetCore.SearchEngines.Tests.Unit/Wiknap.AspNetCore.SearchEngines.Tests.Unit.csproj" />
+  </Folder>
+</Solution>

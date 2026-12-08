@@ -25,3 +25,7 @@
 # Wiknap.Testcontainers.GreenMail
 
 ![NuGet Version](https://img.shields.io/nuget/v/Wiknap.Testcontainers.GreenMail)
+
+# Wiknap.AspNetCore.SearchEngines
+
+![NuGet Version](https://img.shields.io/nuget/v/Wiknap.AspNetCore.SearchEngines)
