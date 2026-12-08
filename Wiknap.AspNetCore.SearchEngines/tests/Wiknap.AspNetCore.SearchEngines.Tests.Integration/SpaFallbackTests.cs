@@ -53,6 +53,41 @@ public sealed class SpaFallbackTests
         (await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken)).ShouldContain("index-stub");
     }
 
+    // Only a page is answered with the app, as MapFallbackToFile does since .NET 7. Any other method is left to
+    // the host: a POST that misses its endpoint, by its address or its content type, gets the host's answer
+    // (here the fallback policy's 401), not index.html.
+    [Theory]
+    [InlineData("POST", "/kontakt")]
+    [InlineData("PUT", "/nie-ma-takiej-strony")]
+    [InlineData("DELETE", "/api/nie-ma")]
+    public async Task Given_RequestThatIsNotForAPage_When_Send_Then_LeavesItToTheHost(string method, string path)
+    {
+        // Arrange
+        await using var site = await TestSite.StartAsync(Environments.Production);
+
+        // Act
+        var response = await site.Client.SendAsync(new HttpRequestMessage(new HttpMethod(method), path),
+            TestContext.Current.CancellationToken);
+
+        // Assert
+        response.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+        (await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken)).ShouldNotContain("index-stub");
+    }
+
+    [Fact]
+    public async Task Given_HeadRequestForAnAppPath_When_Send_Then_ReturnsOk()
+    {
+        // Arrange
+        await using var site = await TestSite.StartAsync(Environments.Production);
+
+        // Act
+        var response = await site.Client.SendAsync(new HttpRequestMessage(HttpMethod.Head, "/kontakt"),
+            TestContext.Current.CancellationToken);
+
+        // Assert
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+    }
+
     [Fact]
     public async Task When_GetProtectedEndpoint_Then_ReturnsUnauthorized()
     {

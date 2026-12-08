@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
@@ -104,6 +105,8 @@ public static class SearchEngineEndpoints
                         : StatusCodes.Status404NotFound),
                 };
             })
+            // Pages only, as MapFallbackToFile: a POST that missed its endpoint is the host's to answer.
+            .WithMetadata(new HttpMethodMetadata([HttpMethods.Get, HttpMethods.Head]))
             .AllowAnonymous();
 
         return app;
