@@ -17,7 +17,7 @@ namespace Wiknap.Email.DependencyInjection.Tests.Unit;
 public sealed class EmailClientLoggerTests
 {
     [Fact]
-    public async Task When_SendEmailAsync_ShouldLog()
+    public async Task When_SendEmailAsync_ShouldLogWithoutTheAddress()
     {
         // Arrange
         var ec = Substitute.For<IEmailClient>();
@@ -37,8 +37,31 @@ public sealed class EmailClientLoggerTests
         records.ShouldNotBeEmpty();
         records.Count.ShouldBe(2);
         records.ShouldAllBe(r => r.Level == LogLevel.Information);
-        records.ShouldContain(r => r.Message == $"Sending email to {email}");
-        records.ShouldContain(r => r.Message == $"Email sent to {email}");
+        records.ShouldContain(r => r.Message == "Sending email");
+        records.ShouldContain(r => r.Message == "Email sent");
+        records.ShouldAllBe(r => r.StructuredState!.All(p => p.Value != email));
+    }
+
+    [Fact]
+    public async Task Given_SingleRecipient_When_SendEmailAsync_ShouldLogWithoutTheAddress()
+    {
+        // Arrange
+        var ec = Substitute.For<IEmailClient>();
+        var l = new FakeLogger<EmailClientLoggingDecorator>();
+        var logger = new EmailClientLoggingDecorator(ec, l);
+        var faker = new Faker();
+        var email = faker.Internet.Email();
+        var subject = faker.Lorem.Word();
+        var content = faker.Lorem.Sentence();
+
+        // Act
+        await logger.SendEmailAsync(email, subject, content);
+
+        //Assert
+        await ec.Received(1).SendEmailAsync(Arg.Any<EmailMessage>());
+        var records = l.Collector.GetSnapshot();
+        records.Select(r => r.Message).ShouldBe(["Sending email", "Email sent"]);
+        records.ShouldAllBe(r => r.StructuredState!.All(p => p.Value != email));
     }
 
     [Fact]

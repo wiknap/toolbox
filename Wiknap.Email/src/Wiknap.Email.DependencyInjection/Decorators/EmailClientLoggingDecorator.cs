@@ -17,10 +17,9 @@ internal sealed class EmailClientLoggingDecorator : IEmailClient
 
     public async Task SendEmailAsync(EmailMessage message, CancellationToken ct = new())
     {
-        var emailsList = string.Join(',', message.Recipients.Select(r => r.EmailAddress.Email));
-        _logger.SendingEmail(emailsList);
+        _logger.SendingEmail();
         await _emailClient.SendEmailAsync(message, ct).ConfigureAwait(false);
-        _logger.EmailSent(emailsList);
+        _logger.EmailSent();
     }
 
     public async Task<EmailContent?> GetEmailContentAsync(SearchParameters parameters, CancellationToken ct = new())
@@ -52,8 +51,8 @@ internal sealed class EmailClientLoggingDecorator : IEmailClient
     public async Task SendEmailAsync(string mailTo, string subject, string message, bool isHtml = false,
         CancellationToken ct = default)
     {
-        _logger.SendingEmail(mailTo);
+        _logger.SendingEmail();
         await _emailClient.SendEmailAsync(mailTo, subject, message, isHtml, ct).ConfigureAwait(false);
-        _logger.EmailSent(mailTo);
+        _logger.EmailSent();
     }
 }

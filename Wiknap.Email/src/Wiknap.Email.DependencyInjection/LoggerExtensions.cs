@@ -2,13 +2,14 @@
 
 namespace Wiknap.Email.DependencyInjection;
 
+// E-mail addresses are personal data, so no message here carries one.
 public static partial class LoggerExtensions
 {
-    [LoggerMessage(Level = LogLevel.Information, Message = "Sending email to {email}")]
-    public static partial void SendingEmail(this ILogger logger, string email);
+    [LoggerMessage(Level = LogLevel.Information, Message = "Sending email")]
+    public static partial void SendingEmail(this ILogger logger);
 
-    [LoggerMessage(Level = LogLevel.Information, Message = "Email sent to {email}")]
-    public static partial void EmailSent(this ILogger logger, string email);
+    [LoggerMessage(Level = LogLevel.Information, Message = "Email sent")]
+    public static partial void EmailSent(this ILogger logger);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Searching for email")]
     public static partial void SearchingEmail(this ILogger logger);
@@ -19,8 +20,8 @@ public static partial class LoggerExtensions
     [LoggerMessage(Level = LogLevel.Information, Message = "Email not found")]
     public static partial void EmailNotFound(this ILogger logger);
 
-    [LoggerMessage(Level = LogLevel.Information, Message = "Email is excluded {email}")]
-    public static partial void EmailExcluded(this ILogger logger, string email);
+    [LoggerMessage(Level = LogLevel.Information, Message = "Email is excluded")]
+    public static partial void EmailExcluded(this ILogger logger);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Searching for emails")]
     public static partial void SearchingEmails(this ILogger logger);

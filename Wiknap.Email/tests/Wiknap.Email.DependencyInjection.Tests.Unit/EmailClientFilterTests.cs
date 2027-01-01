@@ -170,6 +170,30 @@ public sealed class EmailClientFilterTests
     }
 
     [Fact]
+    public async Task Given_ExcludedRecipient_When_SendEmailAsync_ShouldLogWithoutTheAddress()
+    {
+        // Arrange
+        var ec = Substitute.For<IEmailClient>();
+        var c = Substitute.For<IEmailFilterConfiguration>();
+        c.ExcludeAll.Returns(true);
+        var l = new FakeLogger<EmailClientFilterDecorator>();
+        var filter = new EmailClientFilterDecorator(ec, c, l);
+        var faker = new Faker();
+        var email = faker.Internet.Email();
+        var message = new EmailMessage { Subject = faker.Lorem.Word(), Body = faker.Lorem.Sentence() };
+        message.Recipients.Add(email);
+
+        // Act
+        await filter.SendEmailAsync(message);
+        await filter.SendEmailAsync(email, faker.Lorem.Word(), faker.Lorem.Sentence());
+
+        //Assert
+        var records = l.Collector.GetSnapshot();
+        records.Select(r => r.Message).ShouldBe(["Email is excluded", "Email is excluded"]);
+        records.ShouldAllBe(r => r.StructuredState!.All(p => p.Value != email));
+    }
+
+    [Fact]
     public async Task When_GetEmailContentAsync_ShouldReturnContent()
     {
         // Arrange

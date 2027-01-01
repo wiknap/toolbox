@@ -26,7 +26,7 @@ internal sealed class EmailClientFilterDecorator : IEmailClient
                 continue;
 
             message.Recipients.Remove(recipient);
-            _logger.EmailExcluded(recipient.EmailAddress.Email);
+            _logger.EmailExcluded();
         }
 
         return message.Recipients.Count > 0
@@ -46,7 +46,7 @@ internal sealed class EmailClientFilterDecorator : IEmailClient
         if (ShouldSend(mailTo))
             return _emailClient.SendEmailAsync(mailTo, subject, message, isHtml, ct);
 
-        _logger.EmailExcluded(mailTo);
+        _logger.EmailExcluded();
         return Task.CompletedTask;
     }
 
